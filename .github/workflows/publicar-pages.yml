@@ -1,0 +1,80 @@
+# Publica la plataforma en GitHub Pages en cada subida a main.
+# La primera ejecución activa Pages sola (enablement: true), así que no
+# hace falta tocar nada en los ajustes del repositorio.
+name: Publicar en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # Antes de publicar: sintaxis de cada fichero y prueba de humo en la demo
+  # (pruebas/humo.py). Si algo falla, no se publica y la web sigue como estaba.
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Sintaxis de los ficheros JavaScript
+        run: |
+          for f in *.js supabase/functions/_shared/correo.js; do node --check "$f"; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar Playwright
+        run: |
+          pip install playwright==1.48.0
+          python -m playwright install --with-deps chromium
+      - name: Prueba de humo en la demo
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 2
+          python3 pruebas/humo.py http://localhost:8765
+
+  publicar:
+    needs: comprobar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar solo los ficheros del sitio
+        run: |
+          mkdir -p _sitio
+          cp index.html privacidad.html manifest.json _sitio/
+          cp *.js _sitio/
+          cp *.png favicon.svg _sitio/
+          mkdir -p _sitio/fonts && cp fonts/*.woff2 _sitio/fonts/
+          # La plantilla del correo: la usa la vista previa antes de enviar
+          # (misma ruta que en el repositorio; es solo texto y maqueta).
+          mkdir -p _sitio/supabase/functions/_shared && cp supabase/functions/_shared/correo.js _sitio/supabase/functions/_shared/
+          cp supabase/functions/_shared/correo.js _sitio/correo_plantilla.js
+          # Nada de SQL, documentación, flujos ni el resto de la función del correo:
+          # ya están en el repositorio y no pintan nada en el servidor web.
+          touch _sitio/.nojekyll
+          ls -1 _sitio | head -40
+
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _sitio
+
+      - id: despliegue
+        uses: actions/deploy-pages@v4
