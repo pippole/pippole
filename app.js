@@ -1,5 +1,5 @@
 "use strict";
-const APP_VERSION = "0.41.0";
+const APP_VERSION = "0.42.0";
 /* Ítems del cualitativo que el evaluador ha desplegado a mano. Vive fuera
    del estado porque es preferencia de pantalla, no dato que guardar. */
 const ITEMS_ABIERTOS = new Set();
@@ -110,6 +110,9 @@ function pintarPieLegal(modo) {
 }
 function arrancar() {
   const par = new URLSearchParams(location.search);
+  /* ?prueba: espacio de prueba gratuito (prueba.js). Va sobre el cliente de
+     demostración, así que no necesita ni configuración ni base de datos. */
+  if (par.has("prueba") && typeof arrancarPrueba === "function") return arrancarPrueba();
   const modoDemo = window.FORZAR_DEMO || par.has("demo");
   if (modoDemo || !configurado()) {
     if (!modoDemo) return pantallaSinConfig();
@@ -425,7 +428,7 @@ function pintar() {
       <details class="user${S.real ? " como" : ""}"><summary>${S.real ? `<span class="como-ojo" aria-hidden="true">${ICO_OJO}</span>` : ""}${esc(S.me.nombre)} <small>${nombreRol()}</small></summary>
         <div class="menu"><button data-action="inicio">${t("inicio")}</button>${esAdmin() ? `<button data-action="modulo" data-m="gestion">${t("gestionUsuarios")}</button>` : ""}${S.real ? "" : `<button data-action="miPassword">${t("cambiarPass")}</button>`}${menuVerComo()}<button data-action="salir">${t("salir")}</button></div></details>
     </header>
-    ${sb.demo ? `<div class="demo-bar">${t("demoBarra")}</div>` : ""}
+    ${sb.demo ? `<div class="demo-bar">${typeof pruebaBarra === "function" && pruebaBarra() ? pruebaBarra() : t("demoBarra")}</div>` : ""}
     ${S.real ? `<div class="como-bar"><span>Estás viendo la plataforma como <b>${esc(S.me.nombre)}</b> (${esc(nombreRol())}). Lo que guardes queda a nombre de ${esc(S.real.nombre)}.</span><button class="btn sm" data-action="verComo" data-id="">Volver a mi usuario</button></div>` : ""}
     <div id="vista"></div><div id="print"></div>`;
   pintarEstado();
@@ -1163,6 +1166,7 @@ document.addEventListener("click", async e => {
   if (a === "irDemo") { e.preventDefault(); sb = window.crearClienteDemo(); pantallaLogin(); return; }
   if (a === "volverACargar") { location.reload(); return; }
   if (typeof ACCIONES_INICIO !== "undefined" && ACCIONES_INICIO[a]) { e.preventDefault(); await ACCIONES_INICIO[a](b); return; }
+  if (typeof ACCIONES_PRUEBA !== "undefined" && ACCIONES_PRUEBA[a]) { e.preventDefault(); await ACCIONES_PRUEBA[a](b); return; }
   if (!S.me) return;
   const t = tienda();
   const nombreYo = S.me.nombre;

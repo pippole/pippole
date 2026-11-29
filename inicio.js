@@ -92,10 +92,11 @@ function pantallaInicio() {
           Quien gestiona entra con su usuario. El resto de la plantilla no necesita cuenta:
           recibe un código y entra con él a encuestas, pruebas y formaciones.</p>
         <div class="lp-cta">
-          <a class="btn primary" href="${aDemo}">Ver la demostración</a>
-          <button class="btn" data-action="lpEntrar">Entrar en la plataforma</button>
+          <button class="btn primary" data-action="prCrear">Crear mi espacio de prueba</button>
+          <a class="btn" href="${aDemo}">Ver la demostración</a>
         </div>
-        <p class="lp-nota">La demostración usa una empresa ficticia y guarda los datos solo en la pestaña del navegador.</p>
+        <p class="lp-nota">Gratis y al momento: pones el nombre de tu empresa y cuántas tiendas tiene,
+          y entras en una Pippole completa con datos de ejemplo. Sin cuenta, sin tarjeta y sin instalar nada.</p>
       </div>
     </section>
 

@@ -1,4 +1,4 @@
-"""Prueba de humo de Pippole (0.41.0).
+"""Prueba de humo de Pippole (0.42.0).
 
 Abre la demo (?demo), entra como RR.HH. y como Regional Manager, recorre
 cada apartado visible y sus pestañas, abre la pantalla de código, la
@@ -107,6 +107,35 @@ async def main():
             print("  portada pública: revisada")
         except Exception as e:
             fallos.append(f"Portada pública: {e}")
+        await pg.close()
+        # Espacio de prueba (0.42.0): se crea, entra y la red tiene las tiendas pedidas.
+        pg = await preparar(b)
+        try:
+            await pg.goto(BASE + "/")
+            await pg.wait_for_selector(".lp-hero h1", timeout=15000)
+            await pg.click('button[data-action="prCrear"]')
+            await pg.wait_for_selector("#prEmpresa", timeout=8000)
+            await pg.fill("#prEmpresa", "Empresa de prueba")
+            await pg.fill("#prTiendas", "9")
+            await pg.click("#prBtn")
+            for _ in range(60):
+                if await pg.evaluate("typeof S !== 'undefined' && !!S.me"):
+                    break
+                await pg.wait_for_timeout(250)
+            else:
+                fallos.append("Espacio de prueba: no entra")
+            n = 0
+            for _ in range(40):   # la red termina de cargar un poco después de S.me
+                n = await pg.evaluate("(S.todas || S.tiendas || []).length")
+                if n:
+                    break
+                await pg.wait_for_timeout(250)
+            if n != 9:
+                fallos.append(f"Espacio de prueba: esperaba 9 tiendas, hay {n}")
+            await revisar_marcas(pg, "espacio de prueba")
+            print("  espacio de prueba: revisado")
+        except Exception as e:
+            fallos.append(f"Espacio de prueba: {e}")
         await b.close()
     if fallos:
         print("\nFALLOS:")

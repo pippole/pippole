@@ -541,3 +541,20 @@ Cambiado
 Pendiente
 - La portada está **solo en español**; el acceso y las pantallas de invitado siguen en es, en y fr. Si se traduce, los textos pasan a `i18n.js`.
 - El alta de cuentas sigue como estaba: las crea RR.HH. No hay registro público; está por decidir su alcance.
+
+## 0.42.0 · 29/11/2026 · **SQL: no**
+Acceso gratuito: desde la portada, cualquiera crea su propia Pippole en dos campos y entra al momento.
+
+Añadido
+- **`prueba.js`**: espacio de prueba gratuito. Formulario con el nombre de la empresa y el número de tiendas (1–24), y entra como RR.HH. en una plataforma completa con datos de ejemplo. `?prueba` reconstruye el espacio al recargar; en una pestaña nueva enseña el formulario.
+  - Va sobre el cliente de demostración (`demo.js`), con los datos en `sessionStorage`. **No toca la base de datos, no crea cuentas y no guarda datos personales.**
+  - Con más de 6 tiendas, el 30 % se asignan a la segunda zona, para que se vea el papel del Regional Manager.
+  - `pruebaBarra()` sustituye el aviso de la barra superior: nombra el espacio y recuerda que no se suban datos reales.
+- **`supabase/MULTICLIENTE.md`**: el diseño que el `CLAUDE.md` pide antes de tocar la base de datos, con la tabla de qué vería hoy un administrador ajeno.
+- La prueba de humo revisa el espacio: que se crea, que entra y que la red tiene las tiendas pedidas.
+
+Cambiado
+- La llamada principal de la portada pasa a ser «Crear mi espacio de prueba»; «Ver la demostración» queda como secundaria.
+
+Por qué no hay registro con cuenta
+- Las reglas por fila son de una sola empresa: salvo `empresas`, `empleados` y `resenas_sitios`, el resto de tablas filtran por rol, no por `empresa_id`. Un segundo administrador vería las tiendas, las campañas, las invitaciones con sus respuestas (anónimas incluidas) y la revisión de talento de la primera empresa. Abrir el alta sin rehacer antes esas políticas sería una fuga de datos entre clientes. El detalle y el trabajo necesario están en `supabase/MULTICLIENTE.md`.
