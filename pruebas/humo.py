@@ -1,8 +1,8 @@
-"""Prueba de humo de Pippole (0.37.0).
+"""Prueba de humo de Pippole (0.41.0).
 
 Abre la demo (?demo), entra como RR.HH. y como Regional Manager, recorre
-cada apartado visible y sus pestañas, abre la pantalla de código y la
-página de privacidad. Falla si hay errores de JavaScript o en la consola,
+cada apartado visible y sus pestañas, abre la pantalla de código, la
+página de privacidad y la portada pública. Falla si hay errores de JavaScript o en la consola,
 o si en pantalla aparece alguna marca del cliente.
 
 Uso:  python3 -m http.server 8765 &   (desde la raíz del repositorio)
@@ -83,6 +83,8 @@ async def main():
         await recorrer(b, "rm.es")
         # Pantalla de código: debe verse el aviso de privacidad.
         pg = await preparar(b, 390, 844, "dark")
+        await pg.goto(BASE + "/?demo")
+        await pg.wait_for_selector("#lgUser")   # ?demo va directo al acceso, no a la portada
         await pg.goto(BASE + "/?demo&codigo=")
         await pg.wait_for_selector("#codeIn")
         aviso = await pg.evaluate("(document.getElementById('pieLegal') || {}).innerText || ''")
@@ -93,6 +95,18 @@ async def main():
         if "Tus derechos" not in await pg.evaluate("document.body.innerText"):
             fallos.append("La página de privacidad no carga")
         print("  privacidad.html: revisada")
+        await pg.close()
+        # Portada pública (0.41.0): se pinta sin sesión y «Entrar» lleva al acceso.
+        pg = await preparar(b)
+        await pg.goto(BASE + "/")
+        try:
+            await pg.wait_for_selector(".lp-hero h1", timeout=15000)
+            await revisar_marcas(pg, "portada pública")
+            await pg.click('button[data-action="lpEntrar"]')
+            await pg.wait_for_selector("#lgUser", timeout=8000)
+            print("  portada pública: revisada")
+        except Exception as e:
+            fallos.append(f"Portada pública: {e}")
         await b.close()
     if fallos:
         print("\nFALLOS:")

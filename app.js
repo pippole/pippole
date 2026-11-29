@@ -1,5 +1,5 @@
 "use strict";
-const APP_VERSION = "0.40.0";
+const APP_VERSION = "0.41.0";
 /* Ítems del cualitativo que el evaluador ha desplegado a mano. Vive fuera
    del estado porque es preferencia de pantalla, no dato que guardar. */
 const ITEMS_ABIERTOS = new Set();
@@ -129,7 +129,14 @@ function arrancar() {
   /* ?codigo=XXXX-XXXX abre directamente; &r=b0:3 trae la primera respuesta
      pulsada en el correo de las encuestas de clima */
   if (par.has("codigo")) { INV.pre = par.get("r") || null; pintarPieLegal("invitado"); return abrirInvitacion(par.get("codigo") || ""); }
-  sb.auth.getSession().then(({ data }) => (data && data.session ? entrar() : pantallaLogin()));
+  /* Sin sesión: portada pública (inicio.js), salvo en la demo, que va directa
+     al acceso porque quien pone ?demo ya sabe lo que quiere. «Entrar» pinta
+     pantallaLogin() sin cambiar de página. */
+  sb.auth.getSession().then(({ data }) => {
+    if (data && data.session) return entrar();
+    if (sb.demo || typeof pantallaInicio !== "function") return pantallaLogin();
+    pantallaInicio();
+  });
 }
 function pantallaSinLibreria() {
   $("app").innerHTML = `<div class="login"><div class="login-wrap">
@@ -1155,6 +1162,7 @@ document.addEventListener("click", async e => {
   if (typeof ACCIONES_INVITADO !== "undefined" && ACCIONES_INVITADO[a]) { e.preventDefault(); await ACCIONES_INVITADO[a](b); return; }
   if (a === "irDemo") { e.preventDefault(); sb = window.crearClienteDemo(); pantallaLogin(); return; }
   if (a === "volverACargar") { location.reload(); return; }
+  if (typeof ACCIONES_INICIO !== "undefined" && ACCIONES_INICIO[a]) { e.preventDefault(); await ACCIONES_INICIO[a](b); return; }
   if (!S.me) return;
   const t = tienda();
   const nombreYo = S.me.nombre;

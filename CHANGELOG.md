@@ -526,3 +526,18 @@ Cambiado
 - README reescrito para Pippole.
 - Los cursos de tienda (KPIs, Visual, P&L, Equipos) siguen en el código, ocultos y sin referencias al cliente.
 
+
+## 0.41.0 · 29/11/2026 · **SQL: no**
+Portada pública: www.pippole.es ya no abre en la pantalla de acceso, sino en una página que explica qué es Pippole.
+
+Añadido
+- **`inicio.js`**: portada pública (`pantallaInicio()`, acciones `ACCIONES_INICIO`). Cabecera con «Tengo un código» y «Entrar»; presentación; «Qué hace» con los seis apartados visibles; «Cómo funciona» en tres pasos; «Privacidad»; pie con el aviso de privacidad. Estilos con prefijo `.lp-` al final del `<style>` de `index.html`.
+- La prueba de humo revisa la portada: que se pinta, que «Entrar» lleva al acceso y que `?demo` y `?codigo=` no pasan por ella.
+
+Cambiado
+- **`arrancar()` (app.js)**: sin sesión pinta la portada. Va directo al acceso si es la demo (`?demo`) o si `inicio.js` no ha cargado. Con sesión, con `?codigo=…` y sin configurar, todo sigue igual.
+- «Entrar» no cambia de página: pinta `pantallaLogin()`, con su selector de idioma y su pie legal.
+
+Pendiente
+- La portada está **solo en español**; el acceso y las pantallas de invitado siguen en es, en y fr. Si se traduce, los textos pasan a `i18n.js`.
+- El alta de cuentas sigue como estaba: las crea RR.HH. No hay registro público; está por decidir su alcance.
